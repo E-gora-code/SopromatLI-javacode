@@ -7,7 +7,7 @@ import org.firstinspires.ftc.teamcode.generic_classes.OpRobotSystemsFramework;
 
 @Autonomous
 public class ShooterTest extends OpRobotSystemsFramework {
-    double k_speed = 0.3;
+    double k_speed = 1.0;
 
     @Override
     public void runOpMode() {

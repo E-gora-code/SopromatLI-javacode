@@ -98,189 +98,189 @@ public class RobotHardware{
             }
         }
     }
-    public class GyroIMU{
-        public BNO055IMU GyroIMU;
-        private Orientation Orientation = new Orientation();
-        private Acceleration Acceleration = new Acceleration();
-        private boolean is_gyro_inited = false;
-        public boolean is_gyro_enabled = false;
+//    public class GyroIMU{
+//        public BNO055IMU GyroIMU;
+//        private Orientation Orientation = new Orientation();
+//        private Acceleration Acceleration = new Acceleration();
+//        private boolean is_gyro_inited = false;
+//        public boolean is_gyro_enabled = false;
+//
+//        public boolean is_inited(){
+//            return is_gyro_inited;
+//        }
+//        public void init_all(){
+//            init_all(true);
+//        }
+//        public void init_all(boolean do_enable){
+//            BNO055IMU.Parameters parameters = new BNO055IMU.Parameters();
+////        parameters.mode = BNO055IMU.SensorMode.IMU;
+//            parameters.mode = BNO055IMU.SensorMode.NDOF; // to usr accelerometer
+//            parameters.angleUnit = BNO055IMU.AngleUnit.DEGREES;
+//            parameters.accelUnit = BNO055IMU.AccelUnit.METERS_PERSEC_PERSEC;
+//            parameters.loggingEnabled = true;
+//
+//            GyroIMU = hardware.get(BNO055IMU.class, "imu");
+//            GyroIMU.initialize(parameters);
+//
+//            is_gyro_inited = true;
+//            if(do_enable) {
+//                is_gyro_enabled = do_enable;
+//            }
+//        }
 
-        public boolean is_inited(){
-            return is_gyro_inited;
-        }
-        public void init_all(){
-            init_all(true);
-        }
-        public void init_all(boolean do_enable){
-            BNO055IMU.Parameters parameters = new BNO055IMU.Parameters();
-//        parameters.mode = BNO055IMU.SensorMode.IMU;
-            parameters.mode = BNO055IMU.SensorMode.NDOF; // to usr accelerometer
-            parameters.angleUnit = BNO055IMU.AngleUnit.DEGREES;
-            parameters.accelUnit = BNO055IMU.AccelUnit.METERS_PERSEC_PERSEC;
-            parameters.loggingEnabled = true;
-
-            GyroIMU = hardware.get(BNO055IMU.class, "imu");
-            GyroIMU.initialize(parameters);
-
-            is_gyro_inited = true;
-            if(do_enable) {
-                is_gyro_enabled = do_enable;
-            }
-        }
-
-        public Orientation Angle() {
-            if(!(is_gyro_inited&&is_gyro_enabled)){
-                return Orientation;
-            }
-            Orientation = GyroIMU.getAngularOrientation(AxesReference.INTRINSIC, AxesOrder.ZYX, AngleUnit.DEGREES);
-            return Orientation;
-        }
-
-        public Acceleration Axel() {
-            if(!(is_gyro_inited&&is_gyro_enabled)){
-                Acceleration.xAccel = 0;
-                Acceleration.yAccel = 0;
-                Acceleration.zAccel = 0;
-                return Acceleration;
-            }
-            Acceleration = GyroIMU.getLinearAcceleration();
-            return Acceleration;
-        }
-
-
-    }
-
-    public class DriveBase{
-        public double FL=0, BL=0, FR=0, BR=0;
-        public int FL_enc=0, BL_enc=0, FR_enc=0, BR_enc=0;
-        public DcMotor hrd_FL, hrd_BL, hrd_FR, hrd_BR; // please avoid calling these
-
-        private boolean is_drive_base_inited = false;
-        public boolean is_drive_base_enabled = false;
-        public boolean is_inited(){
-            return is_drive_base_inited;
-        }
-        public void init_all(){
-            init_all(true);
-        }
-
-        private DcMotor motor_init_helper(DcMotor motor,String name, int id){
-            try {
-                motor = hardware.dcMotor.get(name);
-                motor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-                motor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
-                motor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-            }
-            catch (Exception ex){errorHandler.accept(ex,id);}
-            return motor;
-        }
-        public void init_all(boolean do_enable){
-            hrd_FL = motor_init_helper(hrd_FL,"FL",0);
-            hrd_FR = motor_init_helper(hrd_FR,"FR",1);
-            hrd_BL = motor_init_helper(hrd_BL,"BL",2);
-            hrd_BR = motor_init_helper(hrd_BR,"BR",3);
-
-
-            is_drive_base_inited = true;
-            if(do_enable) {
-                is_drive_base_enabled = do_enable;
-            }
-        }
-        public void send_to_motors(){
-            if(!(is_drive_base_inited&&is_drive_base_enabled)){
-                return;
-            }
-            try {hrd_FL.setPower(_normolaize_DC(FL));}catch (Exception ex){errorHandler.accept(ex,4);}
-            try {hrd_FR.setPower(_normolaize_DC(FR));}catch (Exception ex){errorHandler.accept(ex,5);}
-            try {hrd_BL.setPower(_normolaize_DC(BL));}catch (Exception ex){errorHandler.accept(ex,6);}
-            try {hrd_BR.setPower(_normolaize_DC(BR));}catch (Exception ex){errorHandler.accept(ex,7);}
-
-
-        }
-        public void update_encoders(){
-            try {FL_enc = hrd_FL.getCurrentPosition();}catch (Exception ex){errorHandler.accept(ex,8);}
-            try {FR_enc = hrd_FR.getCurrentPosition();}catch (Exception ex){errorHandler.accept(ex,9);}
-            try {BL_enc = hrd_BL.getCurrentPosition();}catch (Exception ex){errorHandler.accept(ex,10);}
-            try {BR_enc = hrd_BR.getCurrentPosition();}catch (Exception ex){errorHandler.accept(ex,11);}
-        }
-        public void class_tick(){
-            update_encoders();
-            send_to_motors();
-        }
-
-        public class motor_classes{
-            public class FrontLeft{
-                DriveBase driveBaseClassObject;
-                public FrontLeft(DriveBase driveBaseClassObject){
-                    this.driveBaseClassObject = driveBaseClassObject;
-                }
-                public void setPower(double power){
-                    driveBaseClassObject.FL = power;
-                }
-                public double getPower(){
-                    return driveBaseClassObject.FL;
-                }
-                public int getCurrentPosition(){
-                    return driveBaseClassObject.FL_enc;
-                }
-            }
-            public class FrontRight{
-                DriveBase driveBaseClassObject;
-                public FrontRight(DriveBase driveBaseClassObject){
-                    this.driveBaseClassObject = driveBaseClassObject;
-                }
-                public void setPower(double power){
-                    driveBaseClassObject.FR = power;
-                }
-                public double getPower(){
-                    return driveBaseClassObject.FR;
-                }
-                public int getCurrentPosition(){
-                    return driveBaseClassObject.FR_enc;
-                }
-            }
-            public class BackLeft{
-                DriveBase driveBaseClassObject;
-                public BackLeft(DriveBase driveBaseClassObject){
-                    this.driveBaseClassObject = driveBaseClassObject;
-                }
-                public void setPower(double power){
-                    driveBaseClassObject.BL = power;
-                }
-                public double getPower(){
-                    return driveBaseClassObject.BL;
-                }
-                public int getCurrentPosition(){
-                    return driveBaseClassObject.BL_enc;
-                }
-            }
-            public class BackRight{
-                DriveBase driveBaseClassObject;
-                public BackRight(DriveBase driveBaseClassObject){
-                    this.driveBaseClassObject = driveBaseClassObject;
-                }
-                public void setPower(double power){
-                    driveBaseClassObject.BR = power;
-                }
-                public double getPower(){
-                    return driveBaseClassObject.BR;
-                }
-                public int getCurrentPosition(){
-                    return driveBaseClassObject.BR_enc;
-                }
-            }
-        }
-        private double _normolaize_DC(double input_power){
-            final double max = 1;
-            if(input_power >= 0) {
-                return Math.min(input_power,max);
-            }
-            else {
-                return Math.max(input_power,-max);
-            }
-        }
-
-    }
+//        public Orientation Angle() {
+//            if(!(is_gyro_inited&&is_gyro_enabled)){
+//                return Orientation;
+//            }
+//            Orientation = GyroIMU.getAngularOrientation(AxesReference.INTRINSIC, AxesOrder.ZYX, AngleUnit.DEGREES);
+//            return Orientation;
+//        }
+//
+//        public Acceleration Axel() {
+//            if(!(is_gyro_inited&&is_gyro_enabled)){
+//                Acceleration.xAccel = 0;
+//                Acceleration.yAccel = 0;
+//                Acceleration.zAccel = 0;
+//                return Acceleration;
+//            }
+//            Acceleration = GyroIMU.getLinearAcceleration();
+//            return Acceleration;
+//        }
+//
+//
+//    }
+//
+//    public class DriveBase{
+//        public double FL=0, BL=0, FR=0, BR=0;
+//        public int FL_enc=0, BL_enc=0, FR_enc=0, BR_enc=0;
+//        public DcMotor hrd_FL, hrd_BL, hrd_FR, hrd_BR; // please avoid calling these
+//
+//        private boolean is_drive_base_inited = false;
+//        public boolean is_drive_base_enabled = false;
+//        public boolean is_inited(){
+//            return is_drive_base_inited;
+//        }
+//        public void init_all(){
+//            init_all(true);
+//        }
+//
+//        private DcMotor motor_init_helper(DcMotor motor,String name, int id){
+//            try {
+//                motor = hardware.dcMotor.get(name);
+//                motor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+//                motor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+//                motor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+//            }
+//            catch (Exception ex){errorHandler.accept(ex,id);}
+//            return motor;
+//        }
+//        public void init_all(boolean do_enable){
+//            hrd_FL = motor_init_helper(hrd_FL,"FL",0);
+//            hrd_FR = motor_init_helper(hrd_FR,"FR",1);
+//            hrd_BL = motor_init_helper(hrd_BL,"BL",2);
+//            hrd_BR = motor_init_helper(hrd_BR,"BR",3);
+//
+//
+//            is_drive_base_inited = true;
+//            if(do_enable) {
+//                is_drive_base_enabled = do_enable;
+//            }
+//        }
+//        public void send_to_motors(){
+//            if(!(is_drive_base_inited&&is_drive_base_enabled)){
+//                return;
+//            }
+//            try {hrd_FL.setPower(_normolaize_DC(FL));}catch (Exception ex){errorHandler.accept(ex,4);}
+//            try {hrd_FR.setPower(_normolaize_DC(FR));}catch (Exception ex){errorHandler.accept(ex,5);}
+//            try {hrd_BL.setPower(_normolaize_DC(BL));}catch (Exception ex){errorHandler.accept(ex,6);}
+//            try {hrd_BR.setPower(_normolaize_DC(BR));}catch (Exception ex){errorHandler.accept(ex,7);}
+//
+//
+//        }
+//        public void update_encoders(){
+//            try {FL_enc = hrd_FL.getCurrentPosition();}catch (Exception ex){errorHandler.accept(ex,8);}
+//            try {FR_enc = hrd_FR.getCurrentPosition();}catch (Exception ex){errorHandler.accept(ex,9);}
+//            try {BL_enc = hrd_BL.getCurrentPosition();}catch (Exception ex){errorHandler.accept(ex,10);}
+//            try {BR_enc = hrd_BR.getCurrentPosition();}catch (Exception ex){errorHandler.accept(ex,11);}
+//        }
+//        public void class_tick(){
+//            update_encoders();
+//            send_to_motors();
+//        }
+//
+//        public class motor_classes{
+//            public class FrontLeft{
+//                DriveBase driveBaseClassObject;
+//                public FrontLeft(DriveBase driveBaseClassObject){
+//                    this.driveBaseClassObject = driveBaseClassObject;
+//                }
+//                public void setPower(double power){
+//                    driveBaseClassObject.FL = power;
+//                }
+//                public double getPower(){
+//                    return driveBaseClassObject.FL;
+//                }
+//                public int getCurrentPosition(){
+//                    return driveBaseClassObject.FL_enc;
+//                }
+//            }
+//            public class FrontRight{
+//                DriveBase driveBaseClassObject;
+//                public FrontRight(DriveBase driveBaseClassObject){
+//                    this.driveBaseClassObject = driveBaseClassObject;
+//                }
+//                public void setPower(double power){
+//                    driveBaseClassObject.FR = power;
+//                }
+//                public double getPower(){
+//                    return driveBaseClassObject.FR;
+//                }
+//                public int getCurrentPosition(){
+//                    return driveBaseClassObject.FR_enc;
+//                }
+//            }
+//            public class BackLeft{
+//                DriveBase driveBaseClassObject;
+//                public BackLeft(DriveBase driveBaseClassObject){
+//                    this.driveBaseClassObject = driveBaseClassObject;
+//                }
+//                public void setPower(double power){
+//                    driveBaseClassObject.BL = power;
+//                }
+//                public double getPower(){
+//                    return driveBaseClassObject.BL;
+//                }
+//                public int getCurrentPosition(){
+//                    return driveBaseClassObject.BL_enc;
+//                }
+//            }
+//            public class BackRight{
+//                DriveBase driveBaseClassObject;
+//                public BackRight(DriveBase driveBaseClassObject){
+//                    this.driveBaseClassObject = driveBaseClassObject;
+//                }
+//                public void setPower(double power){
+//                    driveBaseClassObject.BR = power;
+//                }
+//                public double getPower(){
+//                    return driveBaseClassObject.BR;
+//                }
+//                public int getCurrentPosition(){
+//                    return driveBaseClassObject.BR_enc;
+//                }
+//            }
+//        }
+//        private double _normolaize_DC(double input_power){
+//            final double max = 1;
+//            if(input_power >= 0) {
+//                return Math.min(input_power,max);
+//            }
+//            else {
+//                return Math.max(input_power,-max);
+//            }
+//        }
+//
+//    }
     public class Motors {
         private boolean is_components_inited = false;
         public boolean is_servos_enabled = false;
@@ -293,8 +293,8 @@ public class RobotHardware{
         public class NameKeys {
             // Class for easy renaming purposes
             public class servoNameKeys {
-                public final static String pos_test_servo_1 = "pos_test_servo_1";
-                public final static String cr_test_servo_1 = "cr_test_servo_1";
+//                public final static String pos_test_servo_1 = "pos_test_servo_1";
+//                public final static String cr_test_servo_1 = "cr_test_servo_1";
 
             }
             public class SparkMiniNameKeys{
@@ -310,8 +310,8 @@ public class RobotHardware{
         public Motors(){
             // Add motors HERE
 //            servos.put(NameKeys.servoNameKeys.spindexer,new InternalServo("SP", "SP_POS"));
-            servos.put(NameKeys.servoNameKeys.pos_test_servo_1,new InternalServo("pos_test_servo_1"));
-            servos.put(NameKeys.servoNameKeys.cr_test_servo_1,new InternalServo("cr_test_servo_1"));
+//            servos.put(NameKeys.servoNameKeys.pos_test_servo_1,new InternalServo("pos_test_servo_1"));
+//            servos.put(NameKeys.servoNameKeys.cr_test_servo_1,new InternalServo("cr_test_servo_1"));
 
 
             motorsDC.put(NameKeys.motorDCNameKeys.shoot_R,new InternalMotorDC("shoot_R"));
@@ -697,9 +697,9 @@ public class RobotHardware{
 
         public Sensors(){
             // Add motors HERE
-            channels.put(NameKeys.channelsNameKeys.ch0,new InternalChannel("ch0"));
-            channels.put(NameKeys.channelsNameKeys.ch1,new InternalChannel("ch1"));
-            color_sensors.put(NameKeys.colorNameKeys.color_sensor_test_1,new InternalColor("cv0",100));
+//            channels.put(NameKeys.channelsNameKeys.ch0,new InternalChannel("ch0"));
+//            channels.put(NameKeys.channelsNameKeys.ch1,new InternalChannel("ch1"));
+//            color_sensors.put(NameKeys.colorNameKeys.color_sensor_test_1,new InternalColor("cv0",100));
 //            color_sensors.put(NameKeys.colorNameKeys.cv1,new InternalColor("cv1"));
         }
 
