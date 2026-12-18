@@ -1,7 +1,6 @@
 package org.firstinspires.ftc.teamcode.debug;
 
-import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
-import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
@@ -9,7 +8,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
 import org.firstinspires.ftc.teamcode.generic_classes.OpRobotSystemsFramework;
 
 
-@Autonomous()
+@TeleOp()
 public class OdometryKitTest extends OpRobotSystemsFramework {
 
     @Override

@@ -1,14 +1,16 @@
 package org.firstinspires.ftc.teamcode.debug;
 
 import android.annotation.SuppressLint;
-import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+
+import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 
 import org.firstinspires.ftc.teamcode.generic_classes.OpRobotSystemsFramework;
 import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
 import org.firstinspires.ftc.vision.apriltag.AprilTagSingleDetection;
+
 import java.util.List;
 
-@TeleOp()
+@Autonomous()
 public class AprilTagSingleSolver extends OpRobotSystemsFramework {
 
     @Override

@@ -1,11 +1,11 @@
 package org.firstinspires.ftc.teamcode.debug;
 
-import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import org.firstinspires.ftc.teamcode.generic_classes.OpRobotSystemsFramework;
 
 
-@Autonomous
+@TeleOp
 public class ShooterTest extends OpRobotSystemsFramework {
     double k_speed = 1.0;
 

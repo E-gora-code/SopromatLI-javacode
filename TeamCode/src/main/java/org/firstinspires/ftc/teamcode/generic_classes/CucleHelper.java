@@ -9,23 +9,27 @@ public class CucleHelper {
     boolean last_in = false;
 
     Consumer<Integer> func;
-    public CucleHelper(Consumer<Integer> func, int cucles_num){
+
+    public CucleHelper(Consumer<Integer> func, int cucles_num) {
         this.func = func;
         this.cucles_num = cucles_num;
     }
-    public CucleHelper(Consumer<Integer> func, int cucles_num, int init_state){
+
+    public CucleHelper(Consumer<Integer> func, int cucles_num, int init_state) {
         this.func = func;
         this.cucles_num = cucles_num;
         this.cucle = init_state;
     }
-    public void acceptIn(boolean st){
+
+    public void acceptIn(boolean st) {
         this.trigger_in = st;
         update();
     }
-    public void update(){
-        if(trigger_in!= last_in){
+
+    public void update() {
+        if (trigger_in != last_in) {
             last_in = trigger_in;
-            if(trigger_in == true) {
+            if (trigger_in) {
                 cucle += 1;
             }
         }
