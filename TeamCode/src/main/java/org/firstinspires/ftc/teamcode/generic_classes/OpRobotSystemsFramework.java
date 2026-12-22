@@ -52,8 +52,8 @@ public class OpRobotSystemsFramework extends OpModeFramework {
     private void configurePinpoint() {
         if (pinpoint == null) return;
         pinpoint.setOffsets(35, 140, DistanceUnit.MM);
-        pinpoint.setEncoderResolution(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_SWINGARM_POD);
-        pinpoint.setEncoderDirections(GoBildaPinpointDriver.EncoderDirection.FORWARD,
+        pinpoint.setEncoderResolution(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD);
+        pinpoint.setEncoderDirections(GoBildaPinpointDriver.EncoderDirection.REVERSED,
                 GoBildaPinpointDriver.EncoderDirection.FORWARD);
         pinpoint.resetPosAndIMU();
     }
@@ -83,7 +83,7 @@ public class OpRobotSystemsFramework extends OpModeFramework {
 
             AprilTagProcessor.Builder processorBuilder = new AprilTagProcessor.Builder();
             processorBuilder.setTagLibrary(customLibrary);
-            processorBuilder.setLensIntrinsics(622.001, 622.001, 319.5, 239.5)
+            processorBuilder.setLensIntrinsics(1034.72, 1034.72, 304.492, 256.331)
                     .setOutputUnits(DistanceUnit.CM, AngleUnit.DEGREES);
 
             aprilTag = processorBuilder.build();

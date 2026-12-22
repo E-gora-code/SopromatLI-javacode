@@ -278,8 +278,8 @@ public class RobotHardware {
 //            servos.put(NameKeys.servoNameKeys.cr_test_servo_1,new InternalServo("cr_test_servo_1"));
 
 
-            motorsDC.put(NameKeys.motorDCNameKeys.shoot_R, new InternalMotorDC("shoot_R"));
-            motorsDC.put(NameKeys.motorDCNameKeys.shoot_L, new InternalMotorDC("shoot_L", -1));
+            motorsDC.put(NameKeys.motorDCNameKeys.shoot_R, new InternalMotorDC("shoot_R", -1));
+            motorsDC.put(NameKeys.motorDCNameKeys.shoot_L, new InternalMotorDC("shoot_L"));
             motorsDC.put(NameKeys.motorDCNameKeys.drive_LB, new InternalMotorDC("drive_LB", -1));
             motorsDC.put(NameKeys.motorDCNameKeys.drive_LF, new InternalMotorDC("drive_LF", -1));
             motorsDC.put(NameKeys.motorDCNameKeys.drive_RB, new InternalMotorDC("drive_RB"));
