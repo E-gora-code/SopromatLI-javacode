@@ -10,57 +10,67 @@ import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
 
 import java.util.List;
 
-@Autonomous()
+@Autonomous( name = "AprilTag Cluster Debug" )
 public class AprilTagClusterSolver extends OpRobotSystemsFramework {
 
-    @Override
-    public void runOpMode() {
-        selfInit();
-        initAllSystems();
+	@Override
+	public void runOpMode( ) {
+		selfInit();
+		initAllSystems();
 
-        waitForStart();
+		telemetry.addLine("READY");
+		telemetry.update();
 
-        while (opModeIsActive()) {
-            tickAll();
+		waitForStart();
 
-            telemetryAprilTag();
+		while ( opModeIsActive() ) {
+			updateTelemetry();
+			tickAll();
+			sleep(20);
+		}
 
-            sleep(20);
-        }
+		if ( visionPortal != null ) {
+			visionPortal.close();
+		}
+	}
 
-        visionPortal.close();
-    }
+	@SuppressLint( "DefaultLocale" )
+	private void updateTelemetry( ) {
+		if ( aprilTag == null ) {
+			telemetry.addLine("Camera / AprilTag NOT FOUND");
+			return;
+		}
 
+		List<AprilTagDetection> currentDetections = aprilTag.getDetections();
 
-    @SuppressLint("DefaultLocale")
-    private void telemetryAprilTag() {
-        List<AprilTagDetection> currentDetections = aprilTag.getDetections();
+		int clusterCount = 0;
+		for ( AprilTagDetection detection : currentDetections ) {
+			if ( detection instanceof AprilTagClusterDetection ) {
+				clusterCount++;
+			}
+		}
+		telemetry.addData("Clusters Detected", clusterCount);
 
-        int clusterCount = 0;
-        for (AprilTagDetection detection : currentDetections) {
-            if (detection instanceof AprilTagClusterDetection) {
-                clusterCount++;
-            }
-        }
-        telemetry.addData("# Clusters Detected", clusterCount);
+		for ( AprilTagDetection detection : currentDetections ) {
+			if ( detection instanceof AprilTagClusterDetection ) {
+				AprilTagClusterDetection clusterDet = (AprilTagClusterDetection) detection;
+				telemetry.addLine(String.format("[CLUSTER %s] %.0f%%", clusterDet.metadata.name, clusterDet.percentClusterFound));
 
-        for (AprilTagDetection detection : currentDetections) {
-            if (detection instanceof AprilTagClusterDetection) {
-                AprilTagClusterDetection clusterDet = (AprilTagClusterDetection) detection;
-
-                telemetry.addLine(String.format("\n==== [CLUSTER %s] %s %% ", clusterDet.metadata.name, clusterDet.percentClusterFound));
-
-                if (clusterDet.ftcPose != null) {
-                    telemetry.addLine(String.format("XYZ %6.1f %6.1f %6.1f  (cm)",
-                            clusterDet.ftcPose.x,
-                            clusterDet.ftcPose.y,
-                            clusterDet.ftcPose.z));
-                    telemetry.addLine(String.format("PRY %6.1f %6.1f %6.1f  (deg)",
-                            clusterDet.ftcPose.pitch,
-                            clusterDet.ftcPose.roll,
-                            clusterDet.ftcPose.yaw));
-                }
-            }
-        }
-    }
+				if ( clusterDet.ftcPose != null ) {
+					telemetry.addLine(String.format(
+							"XYZ (cm): %6.1f %6.1f %6.1f",
+							clusterDet.ftcPose.x,
+							clusterDet.ftcPose.y,
+							clusterDet.ftcPose.z
+					                               ));
+					telemetry.addLine(String.format(
+							"PRY (deg): %6.1f %6.1f %6.1f",
+							clusterDet.ftcPose.pitch,
+							clusterDet.ftcPose.roll,
+							clusterDet.ftcPose.yaw
+					                               ));
+				}
+			}
+		}
+	}
 }
